@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Round It! - Rounding Practice</title>
+<style>
+  :root {
+    --bg: #EAF4FB;
+    --bg-deep: #D9EBFA;
+    --card: #FFFFFF;
+    --ink: #1B3A56;
+    --ink-soft: #4E6E8C;
+    --line: #B9D6EE;
+    --mint: #2FAE7C;
+    --mint-soft: #E3F6EE;
+    --coral: #FF6B5B;
+    --coral-soft: #FFEAE7;
+    --gold: #F4B740;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: radial-gradient(circle at 20% 10%, var(--bg-deep), var(--bg) 60%);
+  }
+  * { box-sizing: border-box; }
+  #root {
+    min-height: 100vh;
+    padding: 28px 16px 40px;
+    display: flex;
+    justify-content: center;
+  }
+  .rp-card {
+    width: 100%;
+    max-width: 480px;
+    background: var(--card);
+    border-radius: 28px;
+    box-shadow: 0 18px 40px -18px rgba(27, 58, 86, 0.35);
+    padding: 24px 24px 28px;
+    height: fit-content;
+  }
+  .rp-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .rp-title {
+    font-weight: 800;
+    font-size: 26px;
+    color: var(--ink);
+    margin: 0;
+  }
+  .rp-reset {
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--ink-soft);
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    padding: 6px 10px;
+    border-radius: 10px;
+    font-family: inherit;
+  }
+  .rp-reset:hover { background: var(--bg); }
+  .rp-reset:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .rp-stats {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+  .rp-score {
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--ink-soft);
+  }
+  .rp-score b { color: var(--ink); font-size: 18px; }
+  .rp-stars { display: flex; gap: 4px; }
+  .rp-star { width: 16px; height: 16px; transition: transform 200ms ease; }
+  .rp-star.filled { transform: scale(1.1); }
+
+  .rp-question-card {
+    background: var(--bg);
+    border-radius: 20px;
+    padding: 18px 16px 8px;
+    margin-bottom: 18px;
+  }
+  .rp-prompt {
+    font-weight: 700;
+    font-size: 19px;
+    color: var(--ink);
+    text-align: center;
+    margin: 0 0 6px;
+  }
+  .rp-prompt-num { color: var(--coral); }
+
+  .rp-line-svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .rp-tick-label { font-weight: 800; font-size: 15px; fill: var(--ink); }
+  .rp-tick-sub { font-size: 11px; font-weight: 600; fill: var(--ink-soft); }
+  .rp-marker-label { fill: var(--coral); font-size: 15px; }
+  .rp-marker { transition-property: transform; transition-timing-function: cubic-bezier(.34,1.56,.64,1); }
+  .rp-tick-pop { animation: rp-pop 500ms ease; }
+  @keyframes rp-pop { 0% { r: 6; } 50% { r: 12; } 100% { r: 9; } }
+
+  .rp-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px; }
+  .rp-choice-btn {
+    font-weight: 700;
+    font-size: 20px;
+    color: var(--ink);
+    background: var(--bg);
+    border: 2px solid transparent;
+    border-radius: 16px;
+    padding: 14px 8px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform 120ms ease, background 120ms ease, border-color 120ms ease;
+  }
+  .rp-choice-btn:hover:not(:disabled) { transform: translateY(-2px); }
+  .rp-choice-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .rp-choice-btn:disabled { cursor: default; }
+  .rp-choice-btn.correct { background: var(--mint-soft); border-color: var(--mint); color: var(--mint); }
+  .rp-choice-btn.wrong { background: var(--coral-soft); border-color: var(--coral); color: var(--coral); }
+  .rp-choice-btn.dim { opacity: 0.45; }
+
+  .rp-manual-form { display: flex; gap: 10px; margin-bottom: 8px; }
+  .rp-manual-input {
+    flex: 1;
+    font-weight: 700;
+    font-size: 20px;
+    color: var(--ink);
+    background: var(--bg);
+    border: 2px solid transparent;
+    border-radius: 16px;
+    padding: 12px 14px;
+    font-family: inherit;
+  }
+  .rp-manual-input:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+  .rp-manual-input.correct { background: var(--mint-soft); border-color: var(--mint); color: var(--mint); }
+  .rp-manual-input.wrong { background: var(--coral-soft); border-color: var(--coral); color: var(--coral); }
+  .rp-submit-btn {
+    font-weight: 700;
+    font-size: 16px;
+    color: #fff;
+    background: var(--ink);
+    border: none;
+    border-radius: 16px;
+    padding: 0 18px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .rp-submit-btn:disabled { opacity: 0.4; cursor: default; }
+  .rp-submit-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+  .rp-feedback-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    margin-top: 4px;
+    gap: 8px;
+  }
+  .rp-feedback { font-weight: 700; font-size: 15px; color: var(--ink-soft); }
+  .rp-feedback.good { color: var(--mint); }
+  .rp-feedback.bad { color: var(--coral); }
+  .rp-next-btn {
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--ink);
+    background: var(--gold);
+    border: none;
+    border-radius: 14px;
+    padding: 9px 16px;
+    cursor: pointer;
+    font-family: inherit;
+    flex-shrink: 0;
+  }
+  .rp-next-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rp-marker, .rp-tick-pop, .rp-choice-btn, .rp-star { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<div id="root">
+  <div class="rp-card">
+    <div class="rp-header">
+      <h1 class="rp-title">Round It!</h1>
+      <button class="rp-reset" id="resetBtn">Restart</button>
+    </div>
+
+    <div class="rp-stats">
+      <span class="rp-score">Score <b id="scoreVal">0</b></span>
+      <div class="rp-stars" id="starsRow" aria-label="Current streak 0"></div>
+    </div>
+
+    <div class="rp-question-card">
+      <p class="rp-prompt">
+        Round <span class="rp-prompt-num" id="promptNum"></span> to the nearest <span id="promptRound"></span>
+      </p>
+      <svg viewBox="0 0 400 150" class="rp-line-svg" id="numberLine" role="img" aria-label="Number line"></svg>
+    </div>
+
+    <div id="answerArea"></div>
+
+    <div class="rp-feedback-row">
+      <span class="rp-feedback" id="feedbackText">Pick an answer or type it in.</span>
+      <button class="rp-next-btn" id="nextBtn" style="display:none;">Next →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var COLORS = {
+    ink: "#1B3A56", inkSoft: "#4E6E8C", line: "#B9D6EE",
+    mint: "#2FAE7C", coral: "#FF6B5B", gold: "#F4B740"
+  };
+
+  var SVGNS = "http://www.w3.org/2000/svg";
+
+  function roundToNearest(num, nearest) { return Math.round(num / nearest) * nearest; }
+  function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+  function pick(arr) { return arr[randInt(0, arr.length - 1)]; }
+
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+  }
+
+  function getTier(score) {
+    if (score >= 9) return { range: [10, 999], roundOptions: [10, 100] };
+    if (score >= 6) return { range: [100, 999], roundOptions: [100] };
+    if (score >= 3) return { range: [10, 999], roundOptions: [10] };
+    return { range: [10, 99], roundOptions: [10] };
+  }
+
+  function generateQuestion(score) {
+    var tier = getTier(score);
+    var roundTo = tier.roundOptions[randInt(0, tier.roundOptions.length - 1)];
+    var number;
+    do {
+      number = randInt(tier.range[0], tier.range[1]);
+    } while (number % roundTo === 0);
+
+    var lower = Math.floor(number / roundTo) * roundTo;
+    var upper = lower + roundTo;
+    var correctAnswer = roundToNearest(number, roundTo);
+    var halfway = lower + roundTo / 2;
+    var mode = Math.random() < 0.5 ? "mc" : "manual";
+
+    var choices = null;
+    if (mode === "mc") {
+      var poolArr = [lower, upper, number, correctAnswer + roundTo, correctAnswer - roundTo].filter(function (v) {
+        return v !== correctAnswer && v >= 0;
+      });
+      var pool = [];
+      poolArr.forEach(function (v) { if (pool.indexOf(v) === -1) pool.push(v); });
+
+      var distractors = shuffle(pool).slice(0, 3);
+      var filler = roundTo * 3;
+      while (distractors.length < 3) {
+        var candidate = correctAnswer + filler;
+        if (candidate !== correctAnswer && distractors.indexOf(candidate) === -1) {
+          distractors.push(candidate);
+        }
+        filler += roundTo;
+      }
+      choices = shuffle([correctAnswer].concat(distractors));
+    }
+
+    return { number: number, roundTo: roundTo, lower: lower, upper: upper, halfway: halfway, correctAnswer: correctAnswer, mode: mode, choices: choices };
+  }
+
+  var CORRECT_MESSAGES = ["Nice work!", "You got it!", "Exactly right!", "Rounding pro!", "That's it!", "Boom, correct!"];
+  var INCORRECT_MESSAGES = ["Close, let's look at the line.", "Not quite, here's why:", "Almost! Check the halfway mark.", "Let's see where it lands:"];
+
+  // ---- state ----
+  var state = {
+    score: 0,
+    streak: 0,
+    best: 0,
+    q: null,
+    answered: false,
+    isCorrect: false,
+    pickedValue: null
+  };
+
+  // ---- DOM refs ----
+  var scoreVal = document.getElementById("scoreVal");
+  var starsRow = document.getElementById("starsRow");
+  var promptNum = document.getElementById("promptNum");
+  var promptRound = document.getElementById("promptRound");
+  var numberLine = document.getElementById("numberLine");
+  var answerArea = document.getElementById("answerArea");
+  var feedbackText = document.getElementById("feedbackText");
+  var nextBtn = document.getElementById("nextBtn");
+  var resetBtn = document.getElementById("resetBtn");
+
+  function svgEl(tag, attrs) {
+    var el = document.createElementNS(SVGNS, tag);
+    for (var k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  }
+
+  function renderStars() {
+    starsRow.innerHTML = "";
+    starsRow.setAttribute("aria-label", "Current streak " + state.streak);
+    var filledCount = state.streak === 0 ? 0 : ((state.streak - 1) % 5) + 1;
+    for (var i = 0; i < 5; i++) {
+      var isFilled = i < filledCount;
+      var svg = svgEl("svg", { viewBox: "0 0 20 20", "class": "rp-star" + (isFilled ? " filled" : "") });
+      var path = svgEl("path", {
+        d: "M10 1l2.6 5.9 6.4.6-4.8 4.3 1.4 6.3L10 15l-5.6 3.1 1.4-6.3-4.8-4.3 6.4-.6z",
+        fill: isFilled ? COLORS.gold : COLORS.line
+      });
+      svg.appendChild(path);
+      starsRow.appendChild(svg);
+    }
+  }
+
+  function renderNumberLine() {
+    var q = state.q;
+    numberLine.innerHTML = "";
+    var x0 = 40, x1 = 360, y = 92;
+    var span = q.upper - q.lower;
+    var truePct = (q.number - q.lower) / span;
+    var trueX = x0 + truePct * (x1 - x0);
+    var midX = (x0 + x1) / 2;
+    var targetIsUpper = q.correctAnswer === q.upper;
+    var targetX = targetIsUpper ? x1 : x0;
+    var markerX = state.answered ? targetX : trueX;
+
+    numberLine.appendChild(svgEl("line", { x1: x0, y1: y, x2: x1, y2: y, stroke: COLORS.line, "stroke-width": "4", "stroke-linecap": "round" }));
+
+    numberLine.appendChild(svgEl("line", { x1: midX, y1: y - 14, x2: midX, y2: y + 14, stroke: COLORS.inkSoft, "stroke-width": "2", "stroke-dasharray": "3 4", opacity: "0.6" }));
+    var midLabel = svgEl("text", { x: midX, y: y + 34, "text-anchor": "middle", "class": "rp-tick-label rp-tick-sub" });
+    midLabel.textContent = "halfway";
+    numberLine.appendChild(midLabel);
+
+    var lowerFilled = state.answered && !targetIsUpper;
+    var lowerCircle = svgEl("circle", { cx: x0, cy: y, r: lowerFilled ? 9 : 6, fill: lowerFilled ? COLORS.mint : COLORS.ink });
+    if (lowerFilled) lowerCircle.setAttribute("class", "rp-tick-pop");
+    numberLine.appendChild(lowerCircle);
+    var lowerLabel = svgEl("text", { x: x0, y: y - 20, "text-anchor": "middle", "class": "rp-tick-label" });
+    lowerLabel.textContent = q.lower;
+    numberLine.appendChild(lowerLabel);
+
+    var upperFilled = state.answered && targetIsUpper;
+    var upperCircle = svgEl("circle", { cx: x1, cy: y, r: upperFilled ? 9 : 6, fill: upperFilled ? COLORS.mint : COLORS.ink });
+    if (upperFilled) upperCircle.setAttribute("class", "rp-tick-pop");
+    numberLine.appendChild(upperCircle);
+    var upperLabel = svgEl("text", { x: x1, y: y - 20, "text-anchor": "middle", "class": "rp-tick-label" });
+    upperLabel.textContent = q.upper;
+    numberLine.appendChild(upperLabel);
+
+    var markerGroup = svgEl("g", { "class": "rp-marker" });
+    markerGroup.style.transform = "translateX(" + markerX + "px)";
+    markerGroup.style.transitionDuration = state.answered ? "700ms" : "0ms";
+    markerGroup.appendChild(svgEl("circle", { cx: 0, cy: y, r: 10, fill: COLORS.coral, stroke: "#fff", "stroke-width": "3" }));
+    var markerLabel = svgEl("text", { x: 0, y: y + 36, "text-anchor": "middle", "class": "rp-tick-label rp-marker-label" });
+    markerLabel.textContent = q.number;
+    markerGroup.appendChild(markerLabel);
+    numberLine.appendChild(markerGroup);
+  }
+
+  function renderAnswerArea() {
+    var q = state.q;
+    answerArea.innerHTML = "";
+
+    if (q.mode === "mc") {
+      var wrap = document.createElement("div");
+      wrap.className = "rp-choices";
+      q.choices.forEach(function (choice) {
+        var btn = document.createElement("button");
+        var cls = "rp-choice-btn";
+        if (state.answered) {
+          if (choice === q.correctAnswer) cls += " correct";
+          else if (choice === state.pickedValue) cls += " wrong";
+          else cls += " dim";
+        }
+        btn.className = cls;
+        btn.disabled = state.answered;
+        btn.textContent = choice;
+        btn.addEventListener("click", function () { submitAnswer(choice); });
+        wrap.appendChild(btn);
+      });
+      answerArea.appendChild(wrap);
+    } else {
+      var form = document.createElement("form");
+      form.className = "rp-manual-form";
+
+      var input = document.createElement("input");
+      input.type = "number";
+      input.inputMode = "numeric";
+      input.placeholder = "Type the rounded number";
+      input.setAttribute("aria-label", "Your rounded answer");
+      var inputCls = "rp-manual-input";
+      if (state.answered) inputCls += state.isCorrect ? " correct" : " wrong";
+      input.className = inputCls;
+      input.disabled = state.answered;
+      input.value = state.manualInput || "";
+      input.addEventListener("input", function (e) { state.manualInput = e.target.value; submitBtn.disabled = e.target.value.trim() === ""; });
+
+      var submitBtn = document.createElement("button");
+      submitBtn.className = "rp-submit-btn";
+      submitBtn.type = "submit";
+      submitBtn.textContent = "Check";
+      submitBtn.disabled = state.answered || !(state.manualInput && state.manualInput.trim() !== "");
+
+      form.appendChild(input);
+      form.appendChild(submitBtn);
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (!state.manualInput || state.manualInput.trim() === "" || state.answered) return;
+        submitAnswer(Number(state.manualInput));
+      });
+
+      answerArea.appendChild(form);
+      setTimeout(function () { input.focus(); }, 0);
+    }
+  }
+
+  function renderFeedback() {
+    var cls = "rp-feedback";
+    if (state.answered) cls += state.isCorrect ? " good" : " bad";
+    feedbackText.className = cls;
+    if (state.answered) {
+      feedbackText.textContent = state.feedback + (!state.isCorrect ? (" It rounds to " + state.q.correctAnswer + ".") : "");
+    } else {
+      feedbackText.textContent = "Pick an answer or type it in.";
+    }
+    nextBtn.style.display = state.answered ? "inline-block" : "none";
+  }
+
+  function render() {
+    scoreVal.textContent = state.score;
+    promptNum.textContent = state.q.number;
+    promptRound.textContent = state.q.roundTo;
+    renderStars();
+    renderNumberLine();
+    renderAnswerArea();
+    renderFeedback();
+  }
+
+  function submitAnswer(value) {
+    if (state.answered) return;
+    var correct = Number(value) === state.q.correctAnswer;
+    state.answered = true;
+    state.isCorrect = correct;
+    state.pickedValue = value;
+
+    if (correct) {
+      state.score += 1;
+      state.streak += 1;
+      state.best = Math.max(state.best, state.streak);
+      state.feedback = pick(CORRECT_MESSAGES);
+    } else {
+      state.streak = 0;
+      state.feedback = pick(INCORRECT_MESSAGES);
+    }
+    render();
+  }
+
+  function nextQuestion(nextScore) {
+    state.q = generateQuestion(nextScore);
+    state.answered = false;
+    state.isCorrect = false;
+    state.pickedValue = null;
+    state.manualInput = "";
+    state.feedback = "";
+    render();
+  }
+
+  nextBtn.addEventListener("click", function () { nextQuestion(state.score); });
+  resetBtn.addEventListener("click", function () {
+    state.score = 0;
+    state.streak = 0;
+    nextQuestion(0);
+  });
+
+  // init
+  nextQuestion(0);
+})();
+</script>
+</body>
+</html>
